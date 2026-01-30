@@ -5,12 +5,7 @@ import { createServer } from 'http';
 import { v4 as uuidv4 } from 'uuid';
 import path from 'path';
 import fs from 'fs';
-import { fileURLToPath } from 'url';
 import { checkYtdlp, getVideoInfo, downloadVideo, DOWNLOADS_DIR } from './ytdlp.js';
-
-// ES Module __dirname equivalent
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -18,11 +13,6 @@ const PORT = process.env.PORT || 3001;
 // Middleware
 app.use(cors());
 app.use(express.json());
-
-// Serve static frontend files in production
-if (process.env.NODE_ENV === 'production' || fs.existsSync(path.join(__dirname, 'public'))) {
-    app.use(express.static(path.join(__dirname, 'public')));
-}
 
 // Store active downloads
 const activeDownloads = new Map();
@@ -175,14 +165,14 @@ app.get('/api/downloads', (req, res) => {
 });
 
 // Start server
-server.listen(PORT, () => {
+server.listen(PORT, '127.0.0.1', () => {
     console.log(`
 ╔════════════════════════════════════════════════════════════╗
 ║                                                            ║
 ║   🎬 YouTube & TikTok Downloader Server                   ║
 ║                                                            ║
-║   Server running at: http://localhost:${PORT}               ║
-║   WebSocket at: ws://localhost:${PORT}                      ║
+║   Server running at: http://127.0.0.1:${PORT}               ║
+║   WebSocket at: ws://127.0.0.1:${PORT}                      ║
 ║                                                            ║
 ╚════════════════════════════════════════════════════════════╝
   `);
@@ -199,12 +189,3 @@ server.listen(PORT, () => {
         }
     });
 });
-
-// SPA fallback - serve index.html for all non-API routes (must be after all other routes)
-if (process.env.NODE_ENV === 'production' || fs.existsSync(path.join(__dirname, 'public'))) {
-    app.get('*', (req, res, next) => {
-        if (req.path.startsWith('/api')) return next();
-        res.sendFile(path.join(__dirname, 'public', 'index.html'));
-    });
-}
-
