@@ -1,0 +1,30 @@
+app = "your-app-name" # Replace with your actual app name
+primary_region = "cdg" # Choose the region closest to you (e.g., 'sea' for Seattle, 'cdg' for Paris)
+
+[build]
+  # This tells Fly to use your Dockerfile for deployment
+  dockerfile = "Dockerfile"
+
+[http_service]
+  internal_port = 3001
+  force_https = true
+  auto_stop_machines = true
+  auto_start_machines = true
+  min_machines_running = 0
+  processes = ["app"]
+
+[[vm]]
+  # yt-dlp and FFmpeg can be memory intensive
+  # 'shared-cpu-1x' with 512MB or 1GB RAM is recommended
+  size = "shared-cpu-1x"
+  memory_mb = 512
+
+[env]
+  NODE_ENV = "production"
+  PORT = "3001"
+
+[[mounts]]
+  # This persists the downloads folder so files aren't lost 
+  # if the machine restarts during a download
+  source = "downloads_data"
+  destination = "/app/downloads"
